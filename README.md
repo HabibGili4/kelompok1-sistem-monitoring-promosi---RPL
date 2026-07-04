@@ -410,6 +410,47 @@ Variabel penting di `.env` (ditangani otomatis oleh `composer setup`):
 
 ---
 
+## Changelog
+
+### v1.1.0 — Perbaikan & Optimasi (Commit ke-2)
+
+**Bug Fix:**
+- Perbaiki badge warna `format_file` di DokumentasiKegiatansTable (sesuaikan dengan enum DB: Foto/Video/Dokumen/Lainnya)
+- Perbaiki duplicate key warna di AuditLogsTable (setiap jenis aktivitas punya warna unik)
+
+**Performance:**
+- Refactor `KpiAchievementService` — gunakan `SUM()` SQL alih-alih load semua rows ke PHP
+- Tambah eager loading di `CampaignAnalyticsService::analyzeAllActive()`
+- Fix N+1 queries di `DashboardService::getSummaryMetrics()`, `getMonthlyTrendData()`, `getSystemAlerts()`
+- Tambah eager loading di `ReportingService::getSummaryData()`
+- Tambah database indexes untuk performa query:
+  - `matrik_iklan_harians.tanggal_input`
+  - `anggarans.status_workflow`
+  - `audit_logs.timestamp`
+  - `audit_logs.jenis_aktivitas` + `audit_logs.nama_modul` (composite)
+
+**Security & UX:**
+- Aktifkan session encryption (`SESSION_ENCRYPT=true`)
+- Aktifkan secure cookie (`SESSION_SECURE_COOKIE=true`)
+- Tambah double-submit prevention pada PDF generation di ReportingCenter
+
+### v1.0.0 — Initial Prototype UI (Commit ke-1)
+
+- Setup Laravel 13 + Filament 5
+- 9 Model Eloquent dengan relasi dan SoftDeletes
+- 10 Filament Resources dengan CRUD lengkap
+- 4 Custom Pages (ExecutiveDashboard, CampaignAnalytics, ReportingCenter, EvaluationForm)
+- 6 Widgets (KPI Trend, Budget Status, Top Performer, Burn Rate, Recommendation, Analytics Table)
+- 4 Services (KpiAchievement, CampaignAnalytics, Dashboard, Reporting)
+- 6 Observers untuk audit trail otomatis
+- 3 Notifikasi database (Budget Approval, KPI Deadline, Feedback Baru)
+- Workflow Anggaran 7 tahap
+- RBAC via Filament Shield (5 role)
+- Export PDF & Excel
+- Data dummy lengkap (8 campaign, 14 anggaran, 14 saluran promosi)
+
+---
+
 ## License
 
 MIT License

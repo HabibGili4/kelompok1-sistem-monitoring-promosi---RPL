@@ -18,11 +18,12 @@ class DashboardService
     public function getSummaryMetrics(): array
     {
         return Cache::remember('dashboard_summary_metrics_v2', 300, function () {
-            $activeCampaigns = Campaign::where('status', 'Aktif')->get();
+            $activeCampaigns = Campaign::with(['anggarans', 'kpiParameters', 'matrikIklanHarians'])
+                ->where('status', 'Aktif')
+                ->get();
             $totalCampaignAktif = $activeCampaigns->count();
 
-            $totalAlokasi = Campaign::where('status', 'Aktif')
-                ->sum('alokasi_anggaran_awal');
+            $totalAlokasi = $activeCampaigns->sum('alokasi_anggaran_awal');
 
             $kpiValues = $activeCampaigns->map(
                 fn (Campaign $c) => $this->analytics->analyzeCampaign($c->id)['avg_kpi_pct']
@@ -44,7 +45,8 @@ class DashboardService
     public function getMonthlyTrendData(): array
     {
         return Cache::remember('dashboard_monthly_trend_v2', 300, function () {
-            $campaigns = Campaign::where('status', 'Aktif')
+            $campaigns = Campaign::with(['kpiParameters', 'matrikIklanHarians'])
+                ->where('status', 'Aktif')
                 ->orderBy('periode_mulai')
                 ->get();
 
@@ -178,13 +180,19 @@ class DashboardService
                     'urgency' => $now->diffInDays($c->periode_selesai, false) <= 3 ? 'high' : 'medium',
                 ]);
 
-            $budgetAlerts = Campaign::where('status', 'Aktif')->get()->filter(
-                fn (Campaign $c) => $c->anggarans()->sum('nominal_diajukan') > 0
-                    && ($c->anggarans()->whereIn('status_workflow', ['Approve', 'Realisasi', 'Closed'])->sum('nominal_realisasi')
-                        / $c->anggarans()->sum('nominal_diajukan')) > 0.8
+            $campaignsWithAnggaran = Campaign::with(['anggarans' => function ($q) {
+                $q->select('campaign_id', 'nominal_diajukan', 'nominal_realisasi', 'status_workflow');
+            }])
+                ->where('status', 'Aktif')
+                ->get();
+
+            $budgetAlerts = $campaignsWithAnggaran->filter(
+                fn (Campaign $c) => $c->anggarans->sum('nominal_diajukan') > 0
+                    && ($c->anggarans->whereIn('status_workflow', ['Approve', 'Realisasi', 'Closed'])->sum('nominal_realisasi')
+                        / $c->anggarans->sum('nominal_diajukan')) > 0.8
             )->map(function (Campaign $c) {
-                $totalDiajukan = $c->anggarans()->sum('nominal_diajukan');
-                $totalRealisasi = $c->anggarans()
+                $totalDiajukan = $c->anggarans->sum('nominal_diajukan');
+                $totalRealisasi = $c->anggarans
                     ->whereIn('status_workflow', ['Approve', 'Realisasi', 'Closed'])
                     ->sum('nominal_realisasi');
                 $util = round(($totalRealisasi / $totalDiajukan) * 100, 1);

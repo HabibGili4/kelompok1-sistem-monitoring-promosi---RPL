@@ -38,6 +38,8 @@ class ReportingCenter extends Page
 
     protected static ?int $navigationSort = 2;
 
+    public bool $isGeneratingPdf = false;
+
     public static function canAccess(): bool
     {
         return auth()->check();
@@ -137,7 +139,11 @@ class ReportingCenter extends Page
                             ->submit('generatePdf')
                             ->color('primary')
                             ->size('lg')
-                            ->visible(fn ($get) => ($get('format_export') ?? 'pdf') === 'pdf'),
+                            ->visible(fn ($get) => ($get('format_export') ?? 'pdf') === 'pdf')
+                            ->extraAttributes(fn () => $this->isGeneratingPdf
+                                ? ['disabled' => 'disabled', 'class' => 'opacity-50 cursor-not-allowed']
+                                : []
+                            ),
 
                         ExportAction::make()
                             ->label('Unduh Excel')
@@ -166,6 +172,8 @@ class ReportingCenter extends Page
 
             return;
         }
+
+        $this->isGeneratingPdf = true;
 
         try {
             if (($data['tipe_laporan'] ?? '') === 'executive') {
@@ -214,6 +222,8 @@ class ReportingCenter extends Page
                 ->body('Terjadi kesalahan: '.$e->getMessage())
                 ->danger()
                 ->send();
+        } finally {
+            $this->isGeneratingPdf = false;
         }
     }
 }

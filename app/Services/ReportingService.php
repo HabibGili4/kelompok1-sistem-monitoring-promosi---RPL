@@ -54,7 +54,7 @@ class ReportingService
 
     protected function getSummaryData(?string $periodeMulai, ?string $periodeSelesai): array
     {
-        $query = Campaign::query();
+        $query = Campaign::with(['anggarans', 'kpiParameters', 'matrikIklanHarians']);
 
         if ($periodeMulai) {
             $query->where('periode_mulai', '>=', $periodeMulai);

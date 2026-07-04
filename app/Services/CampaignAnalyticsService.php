@@ -77,6 +77,7 @@ class CampaignAnalyticsService
     public function analyzeAllActive(): Collection
     {
         return Campaign::query()
+            ->with(['anggarans', 'kpiParameters', 'matrikIklanHarians'])
             ->where('status', 'Aktif')
             ->get()
             ->map(fn (Campaign $campaign) => $this->analyzeCampaign($campaign->id))

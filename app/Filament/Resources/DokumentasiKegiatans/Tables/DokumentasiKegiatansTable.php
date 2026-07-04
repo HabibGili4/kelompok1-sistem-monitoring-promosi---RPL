@@ -49,10 +49,10 @@ class DokumentasiKegiatansTable
                 BadgeColumn::make('format_file')
                     ->label('Format')
                     ->colors([
-                        'primary' => 'PDF',
-                        'warning' => 'DOCX',
-                        'success' => 'JPG',
-                        'info' => 'PNG',
+                        'success' => 'Foto',
+                        'primary' => 'Video',
+                        'warning' => 'Dokumen',
+                        'gray' => 'Lainnya',
                     ])
                     ->sortable(),
                 TextColumn::make('deleted_at')

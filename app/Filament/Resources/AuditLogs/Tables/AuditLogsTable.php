@@ -28,8 +28,9 @@ class AuditLogsTable
                         'primary' => 'Approval',
                         'info' => 'Login',
                         'gray' => 'Reject',
-                        'info' => 'Export',
-                        'success' => 'Feedback',
+                        'secondary' => 'Export',
+                        'purple' => 'Feedback',
+                        'slate' => 'System',
                     ])
                     ->sortable(),
                 TextColumn::make('nama_modul')
